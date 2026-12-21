@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Acme Cloud — Projects</title>
+<style>
+  :root {
+    --bg: #f4f6fb;
+    --sidebar: #171c2e;
+    --sidebar-text: #9aa3b8;
+    --accent: #4f6ef7;
+    --accent-hover: #3d5bf5;
+    --success: #16a34a;
+    --text: #1c2333;
+    --muted: #6b7280;
+    --card: #ffffff;
+    --border: #e5e8f0;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow: hidden;
+  }
+  #fake-chrome {
+    position: fixed; top: 0; left: 0; right: 0; height: 72px;
+    background: linear-gradient(#dfe3ec, #ccd1de);
+    border-bottom: 1px solid #b9bfcd;
+    z-index: 9999; display: flex; flex-direction: column;
+  }
+  .tabs { display: flex; align-items: flex-end; padding: 8px 12px 0; gap: 6px; height: 36px; }
+  .tab {
+    background: #eef1f7; border-radius: 8px 8px 0 0; padding: 7px 18px;
+    font-size: 12px; color: #4b5266; display: flex; align-items: center; gap: 8px;
+    max-width: 240px;
+  }
+  .tab.active { background: #f7f9fc; color: #1c2333; font-weight: 600; }
+  .tab .favicon { width: 12px; height: 12px; border-radius: 3px; background: var(--accent); }
+  .omnibar-row { display: flex; align-items: center; gap: 10px; padding: 6px 14px; background: #f7f9fc; }
+  .nav-btns { display: flex; gap: 12px; color: #7a8194; font-size: 15px; }
+  .omnibar {
+    flex: 1; background: #eceff5; border-radius: 14px; padding: 7px 14px;
+    font-size: 13px; color: #4b5266; display: flex; align-items: center; gap: 8px;
+  }
+  .omnibar .lock { color: var(--success); font-size: 11px; }
+
+  #app { position: absolute; top: 72px; left: 0; right: 0; bottom: 0; display: flex; }
+
+  /* Sidebar */
+  .sidebar {
+    width: 232px; background: var(--sidebar); color: var(--sidebar-text);
+    display: flex; flex-direction: column; padding: 20px 14px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 28px; padding: 0 8px; }
+  .brand-logo {
+    width: 30px; height: 30px; border-radius: 8px;
+    background: linear-gradient(135deg, #4f6ef7, #9b5cf7);
+    display: flex; align-items: center; justify-content: center;
+    color: white; font-weight: 800; font-size: 15px;
+  }
+  .brand-name { color: #fff; font-weight: 700; font-size: 15px; letter-spacing: .2px; }
+  .nav-item {
+    display: flex; align-items: center; gap: 11px; padding: 10px 12px;
+    border-radius: 8px; font-size: 13.5px; margin-bottom: 3px; cursor: pointer;
+    transition: background .15s;
+  }
+  .nav-item:hover { background: rgba(255,255,255,.06); color: #d5dae6; }
+  .nav-item.active { background: var(--accent); color: #fff; font-weight: 600; }
+  .nav-icon { width: 18px; text-align: center; font-size: 14px; }
+  .nav-section { font-size: 11px; text-transform: uppercase; letter-spacing: .8px; color: #565e73; margin: 18px 12px 8px; }
+  .sidebar-footer { margin-top: auto; display: flex; align-items: center; gap: 10px; padding: 10px 8px 0; border-top: 1px solid rgba(255,255,255,.08); }
+  .avatar { width: 30px; height: 30px; border-radius: 50%; background: linear-gradient(135deg,#f59e0b,#ef4444); color: #fff; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+  .user-meta { font-size: 12px; line-height: 1.35; }
+  .user-meta b { color: #e6e9f0; display: block; font-size: 12.5px; }
+  .user-meta span { color: #6b7390; }
+
+  /* Main */
+  .main { flex: 1; padding: 30px 36px; overflow: hidden; position: relative; }
+  .page-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
+  .page-head h1 { font-size: 23px; font-weight: 750; letter-spacing: -.3px; }
+  .page-head p { color: var(--muted); font-size: 13.5px; margin-top: 5px; }
+  .btn {
+    border: none; border-radius: 9px; font-size: 13.5px; font-weight: 600;
+    padding: 11px 20px; cursor: pointer; transition: all .15s; font-family: inherit;
+  }
+  .btn-primary { background: var(--accent); color: #fff; box-shadow: 0 4px 14px rgba(79,110,247,.35); }
+  .btn-primary:hover { background: var(--accent-hover); transform: translateY(-1px); }
+  .btn-ghost { background: #fff; color: #4b5266; border: 1px solid var(--border); }
+  .btn-ghost:hover { background: #f8f9fc; }
+
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 24px; }
+  .stat { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; }
+  .stat-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .6px; font-weight: 600; }
+  .stat-value { font-size: 27px; font-weight: 750; margin-top: 7px; letter-spacing: -.5px; }
+  .stat-delta { font-size: 12px; color: var(--success); font-weight: 600; margin-top: 4px; }
+
+  .panel { background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+  .panel-head { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+  .panel-head h2 { font-size: 15px; font-weight: 700; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th { text-align: left; padding: 11px 20px; background: #f8f9fc; color: var(--muted); font-size: 11.5px; text-transform: uppercase; letter-spacing: .5px; font-weight: 650; }
+  td { padding: 13px 20px; border-top: 1px solid var(--border); }
+  .proj-name { font-weight: 650; display: flex; align-items: center; gap: 10px; }
+  .proj-dot { width: 9px; height: 9px; border-radius: 50%; }
+  .badge { font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 20px; }
+  .badge-live { background: #dcfce7; color: #15803d; }
+  .badge-draft { background: #fef3c7; color: #b45309; }
+  .badge-review { background: #dbeafe; color: #1d4ed8; }
+
+  /* Modal */
+  .overlay {
+    position: absolute; inset: 0; background: rgba(15,20,35,.55);
+    display: none; align-items: center; justify-content: center; z-index: 50;
+  }
+  .overlay.show { display: flex; animation: fadeIn .18s ease; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  .modal {
+    background: #fff; border-radius: 16px; width: 470px; padding: 28px;
+    box-shadow: 0 30px 70px rgba(10,15,30,.4); animation: pop .2s cubic-bezier(.2,.9,.3,1.2);
+  }
+  @keyframes pop { from { transform: scale(.94) translateY(8px); opacity: 0; } to { transform: none; opacity: 1; } }
+  .modal h3 { font-size: 18px; font-weight: 750; margin-bottom: 4px; }
+  .modal .sub { font-size: 13px; color: var(--muted); margin-bottom: 22px; }
+  .field { margin-bottom: 16px; }
+  .field label { display: block; font-size: 12.5px; font-weight: 650; margin-bottom: 7px; color: #374151; }
+  .field input, .field select {
+    width: 100%; border: 1.5px solid var(--border); border-radius: 9px;
+    padding: 11px 13px; font-size: 14px; font-family: inherit; outline: none;
+    transition: border .15s, box-shadow .15s; background: #fbfcfe;
+  }
+  .field input:focus, .field select:focus {
+    border-color: var(--accent); box-shadow: 0 0 0 3.5px rgba(79,110,247,.16); background: #fff;
+  }
+  .field input::placeholder { color: #a3aaba; }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 24px; }
+
+  /* Success screen */
+  .success-wrap { display: none; flex-direction: column; align-items: center; justify-content: center; height: calc(100% - 60px); text-align: center; }
+  .success-wrap.show { display: flex; animation: fadeIn .25s ease; }
+  .success-check {
+    width: 84px; height: 84px; border-radius: 50%; background: #dcfce7;
+    display: flex; align-items: center; justify-content: center; margin-bottom: 22px;
+    animation: pop .35s cubic-bezier(.2,.9,.3,1.3);
+  }
+  .success-check svg { width: 42px; height: 42px; }
+  .success-wrap h2 { font-size: 25px; font-weight: 750; letter-spacing: -.4px; }
+  .success-wrap p { color: var(--muted); font-size: 14.5px; margin-top: 10px; max-width: 400px; line-height: 1.55; }
+  .success-actions { display: flex; gap: 12px; margin-top: 28px; }
+  .toast {
+    position: absolute; top: 24px; right: 28px; background: #101828; color: #fff;
+    padding: 13px 18px; border-radius: 10px; font-size: 13.5px; font-weight: 600;
+    display: flex; align-items: center; gap: 10px; opacity: 0; transform: translateY(-12px);
+    transition: all .3s cubic-bezier(.2,.9,.3,1.2); z-index: 60;
+    box-shadow: 0 12px 30px rgba(10,15,30,.35);
+  }
+  .toast.show { opacity: 1; transform: none; }
+  .toast-dot { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; }
+
+  /* Fake cursor */
+  #cursor {
+    position: fixed; width: 22px; height: 22px; z-index: 10000; pointer-events: none;
+    transition: left .05s linear, top .05s linear; filter: drop-shadow(0 1px 2px rgba(0,0,0,.45));
+  }
+</style>
+</head>
+<body>
+
+<div id="fake-chrome">
+  <div class="tabs">
+    <div class="tab active"><span class="favicon"></span>Projects · Acme Cloud</div>
+    <div class="tab">Documentation</div>
+  </div>
+  <div class="omnibar-row">
+    <div class="nav-btns"><span>←</span><span>→</span><span>↻</span></div>
+    <div class="omnibar"><svg class="lock" width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M17 9V7a5 5 0 00-10 0v2H5v13h14V9zM9 7a3 3 0 016 0v2H9z"/></svg>app.acme-cloud.io/projects</div>
+  </div>
+</div>
+
+<div id="app">
+  <aside class="sidebar">
+    <div class="brand"><div class="brand-logo">A</div><div class="brand-name">Acme Cloud</div></div>
+    <div class="nav-item"><span class="nav-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg></span>Overview</div>
+    <div class="nav-item active"><span class="nav-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 012-2h4l2 2.5h8a2 2 0 012 2V18a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg></span>Projects</div>
+    <div class="nav-item"><span class="nav-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg></span>Analytics</div>
+    <div class="nav-section">Workspace</div>
+    <div class="nav-item"><span class="nav-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.7-3.4 3.3-5 6.5-5s5.8 1.6 6.5 5"/><path d="M16 5.2a3.5 3.5 0 010 6.6"/><path d="M18.5 15.5c1.8.8 2.8 2.3 3 4.5"/></svg></span>Team</div>
+    <div class="nav-item"><span class="nav-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19 12a7 7 0 00-.14-1.4l2.1-1.63-2-3.46-2.48 1a7 7 0 00-2.42-1.4L13.5 2.5h-4l-.56 2.6a7 7 0 00-2.42 1.4l-2.48-1-2 3.47 2.1 1.62A7 7 0 004 12c0 .48.05.94.14 1.4l-2.1 1.63 2 3.46 2.48-1a7 7 0 002.42 1.4l.56 2.61h4l.56-2.6a7 7 0 002.42-1.4l2.48 1 2-3.47-2.1-1.62c.1-.46.14-.92.14-1.4z"/></svg></span>Settings</div>
+    <div class="sidebar-footer">
+      <div class="avatar">JD</div>
+      <div class="user-meta"><b>Jane Doe</b><span>jane@acme.io</span></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <!-- Dashboard -->
+    <div id="view-dashboard">
+      <div class="page-head">
+        <div>
+          <h1>Projects</h1>
+          <p>Manage and track all workspace projects in one place.</p>
+        </div>
+        <button class="btn btn-primary" id="btn-new" style="padding:12px 22px;">+ New Project</button>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><div class="stat-label">Active projects</div><div class="stat-value">12</div><div class="stat-delta">↑ 3 this month</div></div>
+        <div class="stat"><div class="stat-label">Tasks completed</div><div class="stat-value">847</div><div class="stat-delta">↑ 12% vs last week</div></div>
+        <div class="stat"><div class="stat-label">Team velocity</div><div class="stat-value">94%</div><div class="stat-delta">↑ 2 points</div></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h2>Recent projects</h2><button class="btn btn-ghost" style="padding:8px 14px;font-size:12.5px;">Filter</button></div>
+        <table>
+          <thead><tr><th>Project</th><th>Status</th><th>Lead</th><th>Updated</th></tr></thead>
+          <tbody>
+            <tr><td class="proj-name"><span class="proj-dot" style="background:#4f6ef7"></span>Mobile App Redesign</td><td><span class="badge badge-live">Live</span></td><td>A. Chen</td><td>2 hours ago</td></tr>
+            <tr><td class="proj-name"><span class="proj-dot" style="background:#f59e0b"></span>Q4 Marketing Campaign</td><td><span class="badge badge-review">In review</span></td><td>S. Patel</td><td>Yesterday</td></tr>
+            <tr><td class="proj-name"><span class="proj-dot" style="background:#10b981"></span>API v2 Migration</td><td><span class="badge badge-live">Live</span></td><td>M. Kim</td><td>3 days ago</td></tr>
+            <tr><td class="proj-name"><span class="proj-dot" style="background:#94a3b8"></span>Customer Portal</td><td><span class="badge badge-draft">Draft</span></td><td>J. Doe</td><td>1 week ago</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Success -->
+    <div id="view-success" class="success-wrap">
+      <div class="success-check">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+      </div>
+      <h2>Project created successfully!</h2>
+      <p><b id="created-name">Website Redesign</b> has been added to your workspace. Invite your team to start collaborating.</p>
+      <div class="success-actions">
+        <button class="btn btn-ghost" id="btn-back">← Back to projects</button>
+        <button class="btn btn-primary">Invite team members</button>
+      </div>
+    </div>
+
+    <!-- Modal -->
+    <div class="overlay" id="overlay">
+      <div class="modal">
+        <h3>Create new project</h3>
+        <div class="sub">Fill in the details below to set up your project.</div>
+        <div class="field">
+          <label>Project name</label>
+          <input type="text" id="inp-name" placeholder="e.g. Website Redesign" autocomplete="off">
+        </div>
+        <div class="field">
+          <label>Team</label>
+          <select id="inp-team">
+            <option>Design Team</option>
+            <option>Engineering</option>
+            <option>Marketing</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Due date</label>
+          <input type="text" id="inp-date" placeholder="Dec 31, 2026" autocomplete="off">
+        </div>
+        <div class="modal-actions">
+          <button class="btn btn-ghost" id="btn-cancel">Cancel</button>
+          <button class="btn btn-primary" id="btn-create">Create project</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"><span class="toast-dot"></span><span id="toast-text">Project created!</span></div>
+  </main>
+</div>
+
+<svg id="cursor" style="left:-40px;top:-40px;" viewBox="0 0 24 24"><path d="M5.5 3.2l12.8 8.1-5.4 1.3 3.1 6.4-2.6 1.3-3.1-6.4-4.8 4z" fill="#fff" stroke="#111" stroke-width="1.4" stroke-linejoin="round"/></svg>
+
+<script>
+  const cursor = document.getElementById('cursor');
+  document.addEventListener('mousemove', e => {
+    cursor.style.left = (e.clientX - 2) + 'px';
+    cursor.style.top = (e.clientY - 2) + 'px';
+  });
+
+  const overlay = document.getElementById('overlay');
+  const viewDash = document.getElementById('view-dashboard');
+  const viewSuccess = document.getElementById('view-success');
+  const toast = document.getElementById('toast');
+
+  document.getElementById('btn-new').addEventListener('click', () => {
+    overlay.classList.add('show');
+    setTimeout(() => document.getElementById('inp-name').focus(), 250);
+  });
+  document.getElementById('btn-cancel').addEventListener('click', () => overlay.classList.remove('show'));
+
+  document.getElementById('btn-create').addEventListener('click', () => {
+    const name = document.getElementById('inp-name').value || 'Untitled Project';
+    document.getElementById('created-name').textContent = name;
+    overlay.classList.remove('show');
+    viewDash.style.display = 'none';
+    viewSuccess.classList.add('show');
+    document.getElementById('toast-text').textContent = '“' + name + '” created!';
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 3200);
+  });
+
+  document.getElementById('btn-back').addEventListener('click', () => {
+    viewSuccess.classList.remove('show');
+    viewDash.style.display = 'block';
+    document.getElementById('inp-name').value = '';
+  });
+</script>
+</body>
+</html>

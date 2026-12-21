@@ -4,37 +4,40 @@ import json
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 
+# Matches scripts/demo-app (recorded by scripts/record_demo.js):
+#   frame 0 = dashboard, 1 = modal opened, 2 = name typed,
+#   3 = focus-only change (redundant — dropped), 4 = success screen.
 RESPONSE = {
-    "title": "Настройка профиля в Fake App",
-    "summary": "Пошаговая инструкция по обновлению профиля пользователя.",
+    "title": "Creating a Project in Acme Cloud",
+    "summary": "How to create a new project from the Projects dashboard and confirm its creation.",
     "steps": [
         {
             "frame_index": 0,
-            "title": "Откройте дашборд",
-            "instruction": "Запустите приложение и перейдите на **дашборд**.",
-            "tip": "Убедитесь, что вы вошли в аккаунт.",
-            "highlight_box": {"x1": 230, "y1": 270, "x2": 550, "y2": 445},
+            "title": "Open the Projects dashboard",
+            "instruction": "From the sidebar, stay on **Projects**, then click **+ New Project** in the top-right corner.",
+            "tip": None,
+            "highlight_box": {"x1": 855, "y1": 150, "x2": 973, "y2": 206},
         },
         {
             "frame_index": 1,
-            "title": "Перейдите в настройки",
-            "instruction": "Нажмите зелёную кнопку **Save** в разделе настроек.",
-            "tip": None,
-            "highlight_box": {"x1": 230, "y1": 525, "x2": 440, "y2": 630},
+            "title": "Enter the project name",
+            "instruction": "In the **Create new project** dialog, type a name into the **Project name** field, e.g. `Website Redesign`.",
+            "tip": "The name appears later in the success message, so pick something recognizable.",
+            "highlight_box": {"x1": 430, "y1": 431, "x2": 754, "y2": 479},
         },
         {
             "frame_index": 2,
-            "title": "Обновите профиль",
-            "instruction": "Введите новый email в поле профиля.",
-            "tip": "Формат: user@example.com",
-            "highlight_box": None,
+            "title": "Review team and due date",
+            "instruction": "Optionally pick a **Team** and set a **Due date** before creating the project.",
+            "tip": None,
+            "highlight_box": {"x1": 430, "y1": 524, "x2": 754, "y2": 573},
         },
         {
-            "frame_index": 3,
-            "title": "Готово",
-            "instruction": "Проверьте сообщение **All changes saved**.",
-            "tip": None,
-            "highlight_box": None,
+            "frame_index": 4,
+            "title": "Create the project",
+            "instruction": "Click **Create project**. You will see a **Project created successfully!** confirmation with the project name.",
+            "tip": "Use **Invite team members** right away to start collaborating.",
+            "highlight_box": {"x1": 588, "y1": 635, "x2": 746, "y2": 679},
         },
         {
             "frame_index": 99,
